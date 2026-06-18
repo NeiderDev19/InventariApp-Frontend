@@ -1,0 +1,495 @@
+<div class="flex justify-between items-center p-6 bg-white border-b border-slate-200">
+  <h1 *ngIf="!agregarLote && !mostrarFormulario" class="text-2xl font-extrabold text-slate-800 tracking-tight">
+    Productos
+  </h1>
+  <button *ngIf="!mostrarFormulario && !agregarLote"
+    class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition-all shadow-lg shadow-indigo-100 flex items-center gap-2 active:scale-95"
+    (click)="nuevoProducto()">
+    <i class="pi pi-plus text-xs"></i>
+    Nuevo Producto
+  </button>
+</div>
+
+<div *ngIf="agregarLote"
+  class="bg-slate-50 border-b border-slate-200 flex justify-between px-6 py-4 items-center shadow-sm">
+  <div class="flex items-center gap-3">
+    <div class="w-10 h-10 bg-white rounded-xl border border-slate-200 flex items-center justify-center shadow-sm">
+      <i class="pi pi-box text-indigo-500 text-lg"></i>
+    </div>
+    <h2 class="text-lg font-bold text-slate-800 tracking-tight">
+      Agregar productos Stock
+    </h2>
+  </div>
+  <div>
+    <button (click)="volverListado()" pButton
+      class="p-button-secondary p-button-outlined p-button-sm rounded-lg hover:bg-white transition-all">
+      <i class="pi pi-arrow-left mr-2 text-xs"></i>
+      Volver al listado
+    </button>
+  </div>
+</div>
+
+<div *ngIf="mostrarFormulario"
+  class="bg-slate-50 border-b border-slate-200 flex justify-between px-6 py-4 items-center shadow-sm">
+  <div class="flex items-center gap-3">
+    <div
+      class="w-10 h-10 bg-white rounded-xl border border-slate-200 flex items-center justify-center shadow-sm text-lg">
+      <i class="pi pi-shop" [ngClass]="modoEdicion ? 'text-amber-500' : 'text-green-500'"></i>
+    </div>
+    <h2 class="text-lg font-bold text-slate-800 tracking-tight">
+      {{ modoEdicion ? 'Editar producto' : 'Nuevo Producto' }}
+    </h2>
+  </div>
+  <div>
+    <button (click)="cancelarFormulario()" pButton
+      class="p-button-secondary p-button-outlined p-button-sm rounded-lg hover:bg-white transition-all">
+      <i class="pi pi-arrow-left mr-2 text-xs"></i>
+      Volver al listado
+    </button>
+  </div>
+</div>
+
+
+
+
+<div *ngIf="!mostrarFormulario && !agregarLote" class="p-4 bg-slate-50 min-h-screen animate-in fade-in duration-500">
+  <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+
+    <p-table #dt3 [value]="productos" [size]="'small'" [paginator]="true" [rows]="10"
+      [tableStyle]="{ 'min-width': '50rem' }" [rowsPerPageOptions]="[10, 20, 30]"
+      [globalFilterFields]="['nombre', 'producto.nombre','producto.categoria', 'descripcion','codigoBarras','unidad']" class="w-full">
+
+
+      <ng-template #caption>
+  <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-4 p-5 bg-slate-50 border-b border-slate-200">
+    
+    <div class="flex items-center gap-2 justify-start">
+      <button pButton 
+              type="button" 
+              label="Filtro Stock" 
+              icon="pi pi-filter" 
+              (click)="toggleFiltro()"
+              [severity]="filtroActivo ? 'primary' : 'secondary'" 
+              class="p-button-sm rounded-xl font-medium shadow-sm px-4">
+      </button>
+      <button pButton 
+              type="button" 
+              label="Limpiar"
+              icon="pi pi-filter-slash" 
+              class="p-button-text p-button-secondary p-button-sm font-medium hover:text-indigo-600"
+              (click)="resetearTodo(dt3)">
+      </button>
+    </div>
+
+    <div class="flex justify-center">
+      <div class="relative w-full max-w-[280px]">
+        <p-iconfield iconPosition="left" class="w-full">
+          <p-inputicon>
+            <i class="pi pi-tag text-indigo-500"></i>
+          </p-inputicon>
+          <p-select 
+              [(ngModel)]="categoriaSeleccionada" 
+              [options]="categorias" 
+              optionLabel="nombre" 
+              placeholder="Todas las categorías" 
+              (onChange)="dt3.filter($event.value.nombre, 'categoria.nombre', 'equals')"
+              class="w-full border-slate-300 rounded-xl text-sm"
+              styleClass="p-0 border-0"
+              appendTo="body">
+          </p-select>
+        </p-iconfield>
+      </div>
+    </div>
+
+    <div class="flex justify-end">
+      <div class="relative w-72">
+        <p-iconfield iconPosition="left" class="w-full">
+          <p-inputicon>
+            <i class="pi pi-search text-slate-400 text-xs transition-colors group-focus-within:text-indigo-500"></i>
+          </p-inputicon>
+          
+          <input pInputText 
+                 type="text" 
+                 (input)="dt3.filterGlobal($event.target.value, 'contains')"
+                 placeholder="Buscar en inventario..." 
+                 class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm font-normal text-slate-800 bg-white shadow-inner focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400 outline-none transition-all placeholder:text-slate-400" />
+        </p-iconfield>
+      </div>
+    </div>
+
+  </div>
+</ng-template>
+
+
+      <ng-template #header>
+        <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-[0.15em]">
+          <th class="p-4 font-bold border-b border-slate-100 text-left">ID</th>
+          <th class="p-4 font-bold border-b border-slate-100 text-left">Código</th>
+          <th pSortableColumn="nombre"
+            class="p-4 font-bold border-b border-slate-100 text-left hover:bg-slate-100 transition-colors cursor-pointer">
+            <div class="flex items-center gap-2">
+              Nombre <p-sortIcon field="nombre" />
+            </div>
+          </th>
+          <th class="p-4 font-bold border-b border-slate-100">Descripción</th>
+          <th pSortableColumn="stockActual"
+            class="p-4 font-bold border-b border-slate-100 text-center hover:bg-slate-100 transition-colors cursor-pointer">
+            <div class="flex items-center justify-center gap-2">
+              Stock <p-sortIcon field="stockActual" />
+            </div>
+          </th>
+          <th class="p-4 font-bold border-b border-slate-100 text-center">Mínimo</th>
+          <th pSortableColumn="unidad"
+            class="p-4 font-bold border-b border-slate-100 text-center hover:bg-slate-100 transition-colors cursor-pointer">
+            <div class="flex items-center justify-center gap-2">
+              Und. <p-sortIcon field="unidad" />
+            </div>
+          </th>
+          <th pSortableColumn="precio"
+            class="p-4 font-bold border-b border-slate-100 text-center hover:bg-slate-100 transition-colors cursor-pointer">
+            <div class="flex items-center justify-center gap-2">
+              Precio <p-sortIcon field="precioVenta" />
+            </div>
+          </th>
+          <th pSortableColumn="categoria.nombre"
+            class="p-4 font-bold border-b border-slate-100 text-left hover:bg-slate-100 transition-colors cursor-pointer">
+            <div class="flex items-center gap-2">
+              Categoría <p-sortIcon field="categoria.nombre" />
+            </div>
+          </th>
+          <th pSortableColumn="activo"
+            class="p-4 font-bold border-b border-slate-100 text-center hover:bg-slate-100 transition-colors cursor-pointer">
+            <div class="flex items-center justify-center gap-2">
+              Estado <p-sortIcon field="activo" />
+            </div>
+          </th>
+          <th pSortableColumn="fechaCreacion"
+            class="p-4 font-bold border-b border-slate-100 text-left hover:bg-slate-100 transition-colors cursor-pointer">
+            <div class="flex items-center gap-2">
+              Creación <p-sortIcon field="fechaCreacion" />
+            </div>
+          </th>
+          <th class="p-4 font-bold border-b border-slate-100 text-center">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-producto>
+        <tr class="hover:bg-slate-50/80 transition-colors border-b border-slate-50 group">
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4 text-[11px] font-mono text-slate-400">
+            {{ producto.idProducto }}
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4 text-sm font-medium text-slate-600">
+            {{ producto.codigoBarras }}
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4">
+            <span class="text-sm font-bold text-slate-800 tracking-tight">{{ producto.nombre }}</span>
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4">
+            <p class="text-xs text-slate-500 truncate max-w-[150px]" [title]="producto.descripcion">
+              {{ producto.descripcion }}
+            </p>
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4 text-center">
+            <p-badge [value]="producto.stockActual" [severity]="stockSeverity(producto)" class="font-bold" />
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''"
+            class="p-4 text-center text-xs font-semibold text-slate-500">
+            {{ producto.stockMinimo }}
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4 text-center">
+            <span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[10px] font-bold">{{ producto.unidad
+              }}</span>
+          </td>
+          <td  class="p-4 text-center">
+            <span class="p-4 text-sm font-medium text-slate-600">{{ producto.precioVenta
+              }}</span>
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4 text-sm text-slate-600">
+            {{ producto.categoria.nombre }}
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4 text-center">
+            <p-tag [value]="producto.activo ? 'Activo' : 'Inactivo'" [severity]="getSeverity(producto.activo)"
+              class="text-[10px] font-bold" />
+          </td>
+          <td [ngClass]="filtroActivo ? rowClass(producto) : ''" class="p-4 text-[11px] text-slate-500">
+            {{ producto.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+          </td>
+          <td class="p-4 text-center">
+            <div class="flex gap-1 justify-center opacity-40 group-hover:opacity-100 transition-opacity">
+              <button pButton type="button" icon="pi pi-plus" severity="success" (click)="addLote(producto)"
+                class="p-button-rounded p-button-text p-button-sm hover:bg-green-50"></button>
+
+              <button pButton type="button" icon="pi pi-pencil" severity="warn" (click)="editarProducto(producto)"
+                class="p-button-rounded p-button-text p-button-sm hover:bg-orange-50"></button>
+
+              <button pButton type="button" icon="pi pi-box" severity="info" (click)="abrirModalLotes(producto)"
+                class="p-button-rounded p-button-text p-button-sm hover:bg-blue-50"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+  </div>
+</div>
+
+<div *ngIf="mostrarFormulario" class="card p-6 bg-slate-50 min-h-screen">
+  <div class="card max-w-4xl mx-auto bg-white rounded-[2rem] shadow-sm border border-slate-200">
+    <p-card>
+      <div class="grid grid-cols-2 gap-6 p-2">
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Nombre</label>
+          <input pInputText class="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none shadow-sm transition-all" [(ngModel)]="nuevo.nombre" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Descripcion</label>
+          <input pInputText class="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none shadow-sm transition-all" [(ngModel)]="nuevo.descripcion" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Codigo de Barras</label>
+          <input pInputText class="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none shadow-sm transition-all" [(ngModel)]="nuevo.codigoBarras" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Categoria</label>
+          <select class="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none shadow-sm transition-all cursor-pointer" [(ngModel)]="nuevo.idCategoria">
+            <option [ngValue]="null">Seleccione una categoría</option>
+            <option *ngFor="let cat of categorias" [ngValue]="cat.idCategoria" [hidden]="!cat.activo">
+              {{ cat.nombre }}
+            </option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Stock mínimo</label>
+          <input pInputText type="number" class="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-bold font-mono text-slate-600 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none shadow-sm transition-all" [(ngModel)]="nuevo.stockMinimo" />
+        </div>
+
+          <div class="flex flex-col gap-1.5">
+          <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Precio Venta</label>
+          <input pInputText type="number" class="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-bold font-mono text-slate-600 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none shadow-sm transition-all" [(ngModel)]="nuevo.precioVenta" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Unidad Producto</label>
+          <select class="w-full border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none shadow-sm transition-all cursor-pointer" name="unidad" [(ngModel)]="nuevo.unidad">
+            <option value="UND">UND</option>
+            <option value="PAQ">PAQ</option>
+            <option value="CAJ">CAJ</option>
+            <option value="BLQ">BLQ</option>
+            <option value="DOC">DOC</option>
+            <option value="ROL">ROLLO</option>
+            <option value="KIT">KIT</option>
+            <option value="SET">SET</option>
+            <option value="BOL">BOLSA</option>
+            <option value="PAR">PAR</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-slate-100 px-2">
+        <button pButton label="Cancelar" icon="pi pi-times" severity="secondary" class="p-button-text font-bold text-slate-500 px-4" (click)="cancelarFormulario()">
+        </button>
+
+        <p-button pRipple type="button" label="Guardar" icon="pi pi-check" severity="success" styleClass="rounded-xl px-8 font-bold shadow-lg shadow-green-100" (click)="guardarProducto()">
+        </p-button>
+      </div>
+    </p-card>
+
+  </div>
+</div>
+
+
+
+<!-- Agregar lote -->
+<div *ngIf="agregarLote" class="p-4 m-0">
+  <div class="card">
+    <p-card class="p-2">
+      <div *ngIf="detalleProducto" class="bg-gray-100 p-4 rounded-lg mb-4">
+        <div class="grid grid-cols-4 gap-3 text-sm">
+
+          <div>
+            <span class="font-semibold">Producto:</span>
+            {{detalleProducto.nombre}}
+          </div>
+
+          <div>
+            <span class="font-semibold">Código:</span>
+            {{detalleProducto.codigoBarras}}
+          </div>
+
+          <div>
+            <span class="font-semibold">Categoría:</span>
+            {{detalleProducto.categoria?.nombre}}
+          </div>
+
+          <div>
+            <span class="font-semibold">Descripcion:</span>
+            {{detalleProducto.descripcion}}
+          </div>
+
+          <div>
+            <span class="font-semibold">Stock Mínimo:</span>
+            {{detalleProducto.stockMinimo}}
+          </div>
+
+          <div>
+            <span class="font-semibold">Unidad:</span>
+            {{detalleProducto.unidad}}
+          </div>
+
+          <div>
+            <span class="font-semibold">Stock Actual:</span>
+            <p-badge [value]="detalleProducto.stockActual" [severity]="stockSeverity(detalleProducto)">
+            </p-badge>
+          </div>
+
+
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mt-2 mb-3">
+        <div>
+          <label>Cantidad</label>
+          <input pInputText type="number" class="w-full" [(ngModel)]="loteProducto.cantidad" />
+        </div>
+
+        <div>
+          <label>Precio Compra</label>
+          <input placeholder="0.00" pInputText class="w-full" [(ngModel)]="loteProducto.precioCompra" />
+        </div>
+
+        <div>
+          <label>Precio Venta Sugerido</label>
+          <input placeholder="0.00" pInputText class="w-full" [(ngModel)]="loteProducto.precioVentaSugerido" />
+        </div>
+
+        <div>
+          <label>Iva</label>
+          <input placeholder="%" pInputText class="w-full" [(ngModel)]="loteProducto.iva" />
+        </div>
+
+        <div>
+          <label>Proveedor</label>
+          <input placeholder="Nombre o Contacto" pInputText class="w-full" [(ngModel)]="loteProducto.proveedor" />
+        </div>
+
+      </div>
+
+      <div class="flex gap-2 mt-4 justify-end">
+        <p-button pRipple type="button" label="Guardar" icon="pi pi-check" severity="success"
+          (click)="guardarLoteProducto()">
+        </p-button>
+
+        <button pButton label="Cancelar" icon="pi pi-times" severity="secondary" (click)="cancelarGuardado()">
+        </button>
+      </div>
+    </p-card>
+  </div>
+</div>
+
+
+<!-- Fondo oscuro -->
+<div *ngIf="modalAbierto"
+  class="fixed inset-y-0 left-64 right-0 bg-black bg-opacity-50 flex items-center justify-center">
+  <!-- Caja del modal -->
+  <div class="bg-white rounded-lg shadow-lg w-3/4 h-4/5 p-6" (click)="$event.stopPropagation()">
+    <div class="bg-gray-200 flex justify-between p-2 mt-0 mb-3 items-center">
+      <div class="flex">
+        <h2 class="font-semibold">Lotes del Producto <i class="pi pi-box"></i></h2>
+      </div>
+      <div>
+
+      </div>
+    </div>
+    <div *ngIf="detalleProducto" class="bg-gray-100 p-4 rounded-lg mb-4">
+
+      <div class="grid grid-cols-4 gap-3 text-sm">
+
+        <div>
+          <span class="font-semibold">Producto:</span>
+          {{detalleProducto.nombre}}
+        </div>
+
+        <div>
+          <span class="font-semibold">Código:</span>
+          {{detalleProducto.codigoBarras}}
+        </div>
+
+        <div>
+          <span class="font-semibold">Categoría:</span>
+          {{detalleProducto.categoria?.nombre}}
+        </div>
+
+        <div>
+          <span class="font-semibold">Descripcion:</span>
+          {{detalleProducto.descripcion}}
+        </div>
+
+        <div>
+          <span class="font-semibold">Stock Mínimo:</span>
+          {{detalleProducto.stockMinimo}}
+        </div>
+
+        <div>
+          <span class="font-semibold">Unidad:</span>
+          {{detalleProducto.unidad}}
+        </div>
+
+        <div>
+          <span class="font-semibold">Stock Actual:</span>
+          <p-badge [value]="detalleProducto.stockActual" [severity]="stockSeverity(detalleProducto)">
+          </p-badge>
+        </div>
+
+
+      </div>
+    </div>
+    <div class="rounded-lg">
+      <p-table class="" [value]="lotesFiltrados">
+        <ng-template #header class="p-2 border gap-1">
+          <th>Id</th>
+          <th>Cantidad Actual</th>
+          <th>Cantidad Agregada</th>
+          <th>Precio Compra</th>
+          <th>Precio venta</th>
+          <th>Proveedor</th>
+          <th>Fecha Compra</th>
+        </ng-template>
+        <ng-template class="tex-center" #body let-lote>
+          <tr>
+            <td class="p-2">{{lote.id}}</td>
+            <td class="p-2">{{lote.cantidad}}</td>
+            <td class="p-2">{{lote.cantidadAgregada}}</td>
+            <td class="p-2">{{lote.precioCompra}}</td>
+            <td class="p-2">{{lote.precioVentaSugerido}}</td>
+            <td class="p-2">{{lote.proveedor}}</td>
+            <td class="p-2">{{lote.fechaCompra |date:'dd/MM/yyyy HH:mm'}}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center p-4 text-gray-500">
+              No hay lotes Activos para este producto
+            </td>
+          </tr>
+          <tr>
+            <td colspan="6" class="text-center p-4 text-gray-500">
+              Para ver el historico de lotes dirigase a compras
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+
+
+    <div class="flex justify-end items-end gap-2 mt-4">
+      <button pButton class="bg-gray-300 px-4 py-2 rounded" (click)="cerrarModal()">
+        <i class="pi pi-arrow-left"></i>
+        Volver al listado</button>
+    </div>
+  </div>
+</div>

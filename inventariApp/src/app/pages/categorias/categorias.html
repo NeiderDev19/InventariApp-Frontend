@@ -1,0 +1,149 @@
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 p-4 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
+  <div class="flex items-center gap-4">
+    <div class="hidden sm:flex w-12 h-12 bg-indigo-50 rounded-2xl items-center justify-center text-indigo-600">
+      <i class="pi pi-th-large text-xl"></i>
+    </div>
+    <div>
+      <h1 class="text-2xl font-black text-slate-800 tracking-tight">Categorías</h1>
+      <p class="text-sm text-slate-500 font-medium">Administra y organiza los grupos de tu inventario</p>
+    </div>
+  </div>
+
+  <button (click)="abrirModalCrear()" 
+          class="group relative flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg shadow-indigo-200 active:scale-95">
+    <i class="pi pi-plus text-xs group-hover:rotate-90 transition-transform duration-300"></i>
+    <span>Nueva categoría</span>
+  </button>
+</div>
+
+
+
+<div class="card p-3">
+  <div class="card border-none shadow-sm bg-white rounded-xl overflow-hidden">
+  <p-table #dt2 
+           [value]="categorias" 
+           [paginator]="true" 
+           [rows]="6" 
+           [tableStyle]="{ 'min-width': '50rem' }"
+           [rowsPerPageOptions]="[6, 10, 20]" 
+           class="w-full text-sm"
+           [globalFilterFields]="['nombre', 'categoria.nombre', 'representative.name', 'status']">
+    
+    <ng-template #header>
+      <tr class="bg-slate-50/50">
+        <th class="p-4 border-b border-slate-100"></th>
+        <th class="p-4 border-b border-slate-100"></th>
+        <th class="p-4 border-b border-slate-100 text-right">
+          <div class="inline-flex relative w-64">
+            <p-iconfield iconPosition="left" class="w-full">
+              <p-inputicon>
+                <i class="pi pi-search text-slate-400"></i>
+              </p-inputicon>
+              <input pInputText 
+                     type="text" 
+                     (input)="dt2.filterGlobal($event.target.value, 'contains')"
+                     placeholder="Buscar categoría..." 
+                     class="w-full border-slate-200 font-normal rounded-lg py-2 text-sm focus:ring-1 focus:ring-indigo-500 transition-all" />
+            </p-iconfield>
+          </div>
+        </th>
+        <th class="p-4 border-b border-slate-100">
+          <p-columnFilter field="activo" matchMode="equals" [showMenu]="false">
+            <ng-template #filter let-value let-filter="filterCallback">
+              <p-select [ngModel]="value" 
+                        [options]="statuses" 
+                        (onChange)="filter($event.value)" 
+                        placeholder="Estado"
+                        [showClear]="true" 
+                        styleClass="w-full border-slate-200 font-normal rounded-lg h-9 text-sm" 
+                        [style]="{'min-width': '10rem'}">
+                <ng-template let-option #item>
+                  <p-tag [value]="option.value" [severity]="getSeverity(option.value)" styleClass="font-normal px-2 text-[10px]" />
+                </ng-template>
+              </p-select>
+            </ng-template>
+          </p-columnFilter>
+        </th>
+        <th class="p-4 border-b border-slate-100"></th>
+      </tr>
+
+      <tr class="text-slate-500 uppercase text-[11px] tracking-wider font-medium bg-slate-50">
+        <th class="p-4 border-b border-slate-100 text-center w-20">ID</th>
+        <th class="p-4 border-b border-slate-100 text-left">Fecha de Creación</th>
+        <th class="p-4 border-b border-slate-100 text-left">Nombre</th>
+        <th class="p-4 border-b border-slate-100 text-center">Estado</th>
+        <th class="p-4 border-b border-slate-100 text-center">Acciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-categoria>
+      <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0">
+        <td class="p-4 text-center font-mono text-xs text-slate-400">#{{ categoria.idCategoria }}</td>
+        <td class="p-4 text-slate-600 font-light text-xs">{{ categoria.fechaCreacion }}</td>
+        <td class="p-4 text-slate-700 font-normal">{{ categoria.nombre }}</td>
+        <td class="p-4 text-center">
+          <p-tag [value]="categoria.activo ? 'Activo' : 'Inactivo'" 
+                 [severity]="getSeverity(categoria.activo)" 
+                 styleClass="font-normal px-3 py-1 text-[10px] rounded-full" />
+        </td>
+        <td class="p-4 text-center">
+          <div class="flex gap-1 justify-center">
+            <button pButton 
+                    type="button" 
+                    label="Editar" 
+                    icon="pi pi-pencil" 
+                    
+                    class="p-button-rounded p-button-text p-button-sm font-normal text-amber-500 hover:bg-amber-50">
+            </button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<div *ngIf="modalAbierto" 
+     class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
+  
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden transform animate-in zoom-in-95 duration-200" 
+       (click)="$event.stopPropagation()">
+    
+    <div class="p-6 border-b border-slate-50">
+      <h2 class="text-lg font-semibold text-slate-800 tracking-tight">
+        {{ modoEdicion ? 'Editar categoría' : 'Nueva categoría' }}
+      </h2>
+    </div>
+
+    <div class="p-6">
+      <div class="mb-5">
+        <label class="block text-[11px] uppercase tracking-widest text-slate-400 mb-2 ml-1">Nombre</label>
+        <input type="text" 
+               [value]="nuevaCategoria.nombre" 
+               placeholder="Ej. Papelería" 
+               [(ngModel)]="nuevaCategoria.nombre"
+               class="w-full border border-slate-200 p-2.5 rounded-xl text-sm font-normal outline-none focus:border-indigo-400 transition-all bg-slate-50/50" />
+      </div>
+
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 mb-2">
+        <input type="checkbox" 
+               [(ngModel)]="nuevaCategoria.activo" 
+               id="checkModal"
+               class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 transition-all cursor-pointer" />
+        <label for="checkModal" class="text-sm text-slate-600 font-normal cursor-pointer select-none">Categoría activa</label>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 p-6 pt-2">
+      <button (click)="cerrarModal()" 
+              class="px-4 py-2 rounded-lg text-sm font-normal text-slate-500 hover:bg-slate-100 transition-colors">
+        Cancelar
+      </button>
+
+      <button (click)="guardarCategoria()" 
+              class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-normal hover:bg-indigo-700 transition-all shadow-md shadow-indigo-100">
+        Guardar
+      </button>
+    </div>
+  </div>
+</div>
+</div>

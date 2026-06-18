@@ -1,0 +1,215 @@
+<p-toast position="top-right"></p-toast>
+<div class="space-y-6 animate-in fade-in duration-500">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Nueva Venta</h2>
+      <p class="text-sm text-slate-500 italic">Registra los productos y procesa el pago del cliente.</p>
+    </div>
+    <div class="flex items-center gap-2 text-sm font-medium text-slate-600 bg-slate-100 px-4 py-2 rounded-lg">
+      <i class="pi pi-calendar text-indigo-500"></i>
+      <span>25 de Marzo, 2026</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <div class="lg:col-span-2 space-y-6">
+
+      <div class="relative group" (focusout)="cerrarResultados()">
+        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+          <i class="pi pi-search"></i>
+        </span>
+        <input type="text" [(ngModel)]="busqueda" (input)="buscarProductos($event)"
+          placeholder="Escribe el nombre del producto o escanea código de barras..."
+          class="w-full pl-11 pr-4 py-4 bg-white border border-slate-200 rounded-2xl shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all text-sm font-medium">
+
+        <div *ngIf="productos.length > 0"
+          class="absolute z-50 w-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden max-h-[400px] overflow-y-auto animate-in slide-in-from-top-2 duration-200">
+
+          <div
+            class="p-2 border-b border-slate-50 bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4 py-2">
+            Resultados encontrados ({{productos.length}})
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            <div *ngFor="let prod of productosFiltrados" (click)="agregarProducto(prod)"
+              class="flex items-center justify-between p-4 hover:bg-indigo-50 cursor-pointer transition-colors group">
+
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 group-hover:bg-white transition-colors">
+                  <i class="pi pi-image"></i>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-sm font-bold text-slate-800">{{ prod.nombre }}</span>
+                  <span class="text-xs text-slate-500">Stock:
+                    <b [ngClass]="prod.stockActual < 5 ? 'text-red-500' : 'text-green-600'">{{ prod.stockActual }} {{
+                      prod.unidad
+                      }}</b>
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <span class="text-sm font-black text-slate-900">{{ prod.precioVenta | currency:'$':'symbol':'1.0-0'
+                  }}</span>
+                <button
+                  class="bg-indigo-600 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg shadow-indigo-200">
+                  <i class="pi pi-plus text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Producto</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Cantidad
+              </th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Precio
+              </th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Subtotal
+              </th>
+              <th class="px-6 py-4"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr *ngFor="let item of carrito" class="hover:bg-slate-50/50 transition-colors">
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <span class="text-sm font-semibold text-slate-800">{{item.nombre}}</span>
+                  <span class="text-xs text-slate-400 font-mono">{{item.codigoBarras}}</span>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex items-center justify-center gap-3">
+                  <button (click)="disminuirCantidad(item)"
+                    class="w-7 h-7 flex items-center justify-center rounded-md border border-slate-200 hover:bg-white text-slate-600 transition-colors shadow-sm">-</button>
+                  <span class="text-sm font-bold w-4 text-center">{{item.cantidad}}</span>
+                  <button (click)="aumentarCantidad(item)"
+                    class="w-7 h-7 flex items-center justify-center rounded-md border border-slate-200 hover:bg-white text-slate-600 transition-colors shadow-sm">+</button>
+                </div>
+              </td>
+              <td class="px-6 py-4 text-right text-sm text-slate-600">{{item.precioVenta}}</td>
+              <td class="px-6 py-4 text-right text-sm font-bold text-slate-900">{{item.precioVenta*item.cantidad}}</td>
+              <td class="px-6 py-4 text-right">
+                <button (click)="eliminarProducto(item)" class="text-slate-300 hover:text-red-500 transition-colors">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="py-12 flex flex-col items-center justify-center text-slate-400 hidden">
+          <i class="pi pi-shopping-cart text-4xl mb-3 opacity-20"></i>
+          <p class="text-sm">No hay productos en la venta actual</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div class="bg-gray-900 rounded-[2rem] p-8 text-white shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full -mr-16 -mt-16 blur-3xl"></div>
+
+        <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-gray-500 mb-6">Resumen de Pago</h3>
+
+        <div class="space-y-4">
+          <div class="flex justify-between text-sm">
+            <span class="text-gray-400">Subtotal</span>
+            <span class="font-medium">{{subtotal | currency}}</span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span class="text-gray-400">Impuestos (19%)</span>
+            <span class="font-medium">{{iva | currency}}</span>
+          </div>
+          <div class="pt-4 border-t border-gray-800 flex justify-between items-end">
+            <span class="text-sm text-gray-400 font-bold uppercase">Total a Pagar</span>
+            <span class="text-3xl font-black text-indigo-400">{{totalVenta | currency}}</span>
+          </div>
+        </div>
+
+        <div class="bg-gray-800/50 border border-gray-800 rounded-2xl p-5 mb-6 mt-4 shadow-inner">
+
+          <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-3">
+            Identificación del Cliente
+          </label>
+
+          <div class="relative group">
+            <i
+              class="pi pi-user absolute left-0 top-1/2 -translate-y-1/2 text-indigo-500 transition-colors group-focus-within:text-indigo-400"></i>
+
+            <input type="text" [(ngModel)]="nombreCliente" placeholder="Nombre del cliente o 'Venta de Mostrador'"
+              class="w-full pl-8 pr-4 py-2 bg-transparent border-b border-gray-700 text-white text-sm font-medium placeholder:text-gray-600 focus:border-indigo-500 outline-none transition-all">
+          </div>
+
+        </div>
+
+        <div class="mt-8 space-y-3">
+          <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Método de Pago</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button (click)="seleccionarMetodoPago('EFECTIVO')" [class.border-indigo-500]="formaPago === 'Efectivo'"
+              [class.bg-indigo-500/10]="formaPago === 'Efectivo'"
+              class="flex flex-col items-center gap-2 p-3 rounded-xl border border-gray-800 hover:border-indigo-500 hover:bg-indigo-500/10 transition-all group">
+              <i class="pi pi-money-bill"
+                [ngClass]="formaPago === 'Efectivo' ? 'text-indigo-400' : 'text-gray-500'"></i>
+              <span class="text-[10px]">Efectivo</span>
+            </button>
+
+            <button (click)="seleccionarMetodoPago('TARJETA')" [class.border-indigo-500]="formaPago === 'Tarjeta'"
+              [class.bg-indigo-500/10]="formaPago === 'Tarjeta'"
+              class="flex flex-col items-center gap-2 p-3 rounded-xl border border-gray-800 hover:border-indigo-500 hover:bg-indigo-500/10 transition-all group">
+              <i class="pi pi-credit-card"
+                [ngClass]="formaPago === 'Tarjeta' ? 'text-indigo-400' : 'text-gray-500'"></i>
+              <span class="text-[10px]">Tarjeta</span>
+            </button>
+
+            <button (click)="seleccionarMetodoPago('TRANSFERENCIA')"
+              [class.border-indigo-500]="formaPago === 'Transferencia'"
+              [class.bg-indigo-500/10]="formaPago === 'Transferencia'"
+              class="flex flex-col items-center gap-2 p-3 rounded-xl border border-gray-800 hover:border-indigo-500 hover:bg-indigo-500/10 transition-all group">
+              <i class="pi pi-send" [ngClass]="formaPago === 'Transferencia' ? 'text-indigo-400' : 'text-gray-500'"></i>
+              <span class="text-[10px]">Transf.</span>
+            </button>
+          </div>
+        </div>
+
+        <button (click)="realizarVenta()" [disabled]="carrito.length === 0 || !formaPago"
+          class="w-full mt-8 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-700 disabled:opacity-50 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-600/20 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+          <i class="pi pi-check-circle"></i>
+          Completar Venta
+        </button>
+
+        <div class="mt-8 p-4 bg-gray-800/50 rounded-2xl border border-gray-800">
+          <div class="space-y-4">
+            <div>
+              <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-2">Efectivo
+                Recibido</label>
+              <input type="number" [(ngModel)]="efectivoRecibido"
+                class="w-full bg-transparent border-b border-gray-700 py-2 text-xl font-bold focus:border-indigo-500 outline-none transition-colors"
+                placeholder="$0.00">
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-gray-400 font-semibold uppercase">Su vuelto:</span>
+              <span class="text-xl font-bold text-green-400 tracking-tight">{{vuelto | currency}}</span>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4">
+        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Notas de venta</label>
+        <textarea
+          class="w-full text-sm bg-slate-50 border-none rounded-lg p-3 focus:ring-1 focus:ring-slate-200 outline-none resize-none"
+          rows="2" placeholder="Ej: Cliente solicita factura electrónica..."></textarea>
+      </div>
+    </div>
+
+  </div>
+</div>

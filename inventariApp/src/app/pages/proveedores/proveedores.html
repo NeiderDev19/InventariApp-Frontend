@@ -1,0 +1,169 @@
+<p-toast></p-toast>
+
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 p-4 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
+  <div class="flex items-center gap-4">
+    <div class="hidden sm:flex w-12 h-12 bg-indigo-50 rounded-2xl items-center justify-center text-indigo-600">
+      <i class="pi pi-truck text-xl"></i>
+    </div>
+    <div>
+      <h1 class="text-2xl font-black text-slate-800 tracking-tight">Proveedores</h1>
+      <p class="text-sm text-slate-500 font-medium">Gestiona tus aliados comerciales y suministros</p>
+    </div>
+  </div>
+
+  <button (click)="openNew()" 
+          class="group relative flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg shadow-indigo-200 active:scale-95">
+    <i class="pi pi-plus text-xs group-hover:rotate-90 transition-transform duration-300"></i>
+    <span>Nuevo proveedor</span>
+  </button>
+</div>
+
+<div class="card p-3">
+  <div class="card border-none shadow-sm bg-white rounded-xl overflow-hidden">
+    <p-table #dt 
+             [value]="proveedores" 
+             [paginator]="true" 
+             [rows]="6" 
+             [tableStyle]="{ 'min-width': '60rem' }"
+             [rowsPerPageOptions]="[6, 10, 20]" 
+             class="w-full text-sm"
+             [globalFilterFields]="['empresa', 'nit', 'email']">
+      
+      <ng-template #header>
+        <tr class="bg-slate-50/50">
+          <th class="p-4 border-b border-slate-100" colspan="2"></th>
+          <th class="p-4 border-b border-slate-100 text-right" colspan="3">
+            <div class="inline-flex relative w-64">
+              <p-iconfield iconPosition="left" class="w-full">
+                <p-inputicon>
+                  <i class="pi pi-search text-slate-400"></i>
+                </p-inputicon>
+                <input pInputText 
+                       type="text" 
+                       (input)="dt.filterGlobal($event.target.value, 'contains')"
+                       placeholder="Buscar proveedor..." 
+                       class="w-full border-slate-200 font-normal rounded-lg py-2 text-sm focus:ring-1 focus:ring-indigo-500 transition-all" />
+              </p-iconfield>
+            </div>
+          </th>
+        </tr>
+
+        <tr class="text-slate-500 uppercase text-[11px] tracking-wider font-medium bg-slate-50">
+          <th class="p-4 border-b border-slate-100 text-left">Empresa / NIT</th>
+          <th class="p-4 border-b border-slate-100 text-left">Contacto</th>
+          <th class="p-4 border-b border-slate-100 text-left">Dirección</th>
+          <th class="p-4 border-b border-slate-100 text-center">Estado</th>
+          <th class="p-4 border-b border-slate-100 text-center">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-p>
+        <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0">
+          <td class="p-4">
+            <div class="flex flex-col">
+              <span class="text-slate-700 font-bold">{{ p.empresa }}</span>
+              <span class="text-[10px] font-mono text-slate-400">ID: {{ p.nit }}</span>
+            </div>
+          </td>
+          <td class="p-4">
+            <div class="flex flex-col text-xs">
+              <span class="text-slate-600"><i class="pi pi-envelope mr-1 text-[10px]"></i>{{ p.email }}</span>
+              <span class="text-slate-400"><i class="pi pi-phone mr-1 text-[10px]"></i>{{ p.celular }}</span>
+            </div>
+          </td>
+          <td class="p-4 text-slate-500 text-xs">{{ p.direccion }}</td>
+          <td class="p-4 text-center">
+            <p-tag [value]="p.estado ? 'Activo' : 'Inactivo'" 
+                   [severity]="p.estado ? 'success' : 'danger'" 
+                   styleClass="font-normal px-3 py-1 text-[10px] rounded-full" />
+          </td>
+          <td class="p-4 text-center">
+            <div class="flex gap-1 justify-center">
+              <button (click)="editProveedor(p)" 
+                      class="flex items-center justify-center w-8 h-8 rounded-full text-amber-500 hover:bg-amber-50 transition-all">
+                <i class="pi pi-pencil text-sm"></i>
+              </button>
+              <button (click)="delete(p.idProveedor)" 
+                      class="flex items-center justify-center w-8 h-8 rounded-full text-red-400 hover:bg-red-50 transition-all">
+                <i class="pi pi-trash text-sm"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<div *ngIf="displayDialog" 
+     class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
+  
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform animate-in zoom-in-95 duration-200">
+    
+    <div class="p-6 border-b border-slate-50 flex justify-between items-center">
+      <h2 class="text-lg font-semibold text-slate-800 tracking-tight">
+        {{ isEdit ? 'Editar proveedor' : 'Nuevo proveedor' }}
+      </h2>
+      <button (click)="displayDialog = false" class="text-slate-400 hover:text-slate-600"><i class="pi pi-times"></i></button>
+    </div>
+
+    <div class="p-6 max-h-[70vh] overflow-y-auto">
+      <div class="grid grid-cols-1 gap-4">
+        <div>
+          <label class="block text-[11px] uppercase tracking-widest text-slate-400 mb-1 ml-1 font-bold">Razón Social</label>
+          <input type="text" [(ngModel)]="proveedor.empresa" placeholder="Nombre de la empresa" 
+                 class="w-full border border-slate-200 p-2.5 rounded-xl text-sm outline-none focus:border-indigo-400 transition-all bg-slate-50/50" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] uppercase tracking-widest text-slate-400 mb-1 ml-1 font-bold">NIT / ID</label>
+            <input type="text" [(ngModel)]="proveedor.nit" placeholder="Documento" 
+                   class="w-full border border-slate-200 p-2.5 rounded-xl text-sm outline-none focus:border-indigo-400 transition-all bg-slate-50/50" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-widest text-slate-400 mb-1 ml-1 font-bold">Teléfono</label>
+            <input type="text" [(ngModel)]="proveedor.celular" placeholder="Celular" 
+                   class="w-full border border-slate-200 p-2.5 rounded-xl text-sm outline-none focus:border-indigo-400 transition-all bg-slate-50/50" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-widest text-slate-400 mb-1 ml-1 font-bold">Vendedor</label>
+          <input type="text" [(ngModel)]="proveedor.vendedor" placeholder="Nombre Vendedor" 
+                 class="w-full border border-slate-200 p-2.5 rounded-xl text-sm outline-none focus:border-indigo-400 transition-all bg-slate-50/50" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-widest text-slate-400 mb-1 ml-1 font-bold">Email</label>
+          <input type="email" [(ngModel)]="proveedor.email" placeholder="email@gmail.com" 
+                 class="w-full border border-slate-200 p-2.5 rounded-xl text-sm outline-none focus:border-indigo-400 transition-all bg-slate-50/50" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-widest text-slate-400 mb-1 ml-1 font-bold">Dirección</label>
+          <input type="text" [(ngModel)]="proveedor.direccion" placeholder="Calle, Ciudad..." 
+                 class="w-full border border-slate-200 p-2.5 rounded-xl text-sm outline-none focus:border-indigo-400 transition-all bg-slate-50/50" />
+        </div>
+
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <input type="checkbox" [(ngModel)]="proveedor.nit" id="checkProv"
+                 class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+          <label for="checkProv" class="text-sm text-slate-600 font-normal cursor-pointer select-none">Proveedor activo</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 p-6 pt-2 bg-slate-50/50">
+      <button (click)="displayDialog = false" 
+              class="px-4 py-2 rounded-lg text-sm font-normal text-slate-500 hover:bg-slate-100 transition-colors">
+        Cancelar
+      </button>
+
+      <button (click)="save()" 
+              class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 transition-all shadow-md shadow-indigo-100 active:scale-95">
+        {{ isEdit ? 'Actualizar' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>
