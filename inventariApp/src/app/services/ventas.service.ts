@@ -17,11 +17,12 @@ export class VentaService {
     return this.http.get<Venta[]>(this.apiUrl);
   }
 
-  getTotalDia(fechaConsulta: string): Observable<number> {
-  return this.http.request<number>('GET', `${this.apiUrl}/totalDia`, {
-    body: { fecha: fechaConsulta }
-  });
-  }
+  getTotalDia(fecha: string): Observable<number> {
+  return this.http.get<number>(
+    `${this.apiUrl}/totalDia`,
+    { params: { fecha } }
+  );
+}
 
   realizarVenta(venta: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/realizar`, venta);
