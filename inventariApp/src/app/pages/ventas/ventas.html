@@ -1,42 +1,34 @@
-<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 p-5 bg-white rounded-[1.5rem] border border-slate-200 shadow-sm transition-all hover:shadow-md">
+<div
+  class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 p-5 bg-white rounded-[1.5rem] border border-slate-200 shadow-sm transition-all hover:shadow-md">
   <div class="flex items-center gap-5">
-    <div class="hidden sm:flex w-14 h-14 bg-indigo-50 border border-indigo-100 rounded-2xl items-center justify-center text-indigo-600">
+    <div
+      class="hidden sm:flex w-14 h-14 bg-indigo-50 border border-indigo-100 rounded-2xl items-center justify-center text-indigo-600">
       <i class="pi pi-shopping-cart text-2xl"></i>
     </div>
-    
+
     <div class="flex flex-col">
       <h1 class="text-2xl font-semibold text-slate-800 tracking-tight">Ventas</h1>
       <p class="text-sm text-slate-500 font-normal">Registro histórico y facturación de operaciones</p>
     </div>
   </div>
 
-  <button  
-          class="group flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-md shadow-indigo-100 active:scale-95">
+  <button
+    class="group flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-md shadow-indigo-100 active:scale-95">
     <i class="pi pi-plus text-[10px] group-hover:rotate-90 transition-transform duration-300"></i>
     <span>Nueva Venta</span>
   </button>
 </div>
 
 <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-200 overflow-hidden">
-  <p-table #dt6 
-           [value]="ventas" 
-           [paginator]="true" 
-           [rows]="10"
-           [rowsPerPageOptions]="[10, 20, 30]" 
-           [tableStyle]="{ 'min-width': '60rem' }" 
-           class="w-full text-sm"
-           [globalFilterFields]="['cliente','idVenta']">
-    
+  <p-table #dt6 [value]="ventas" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 30]"
+    [tableStyle]="{ 'min-width': '60rem' }" class="w-full text-sm" [globalFilterFields]="['cliente','idVenta']">
+
     <ng-template #caption>
       <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-4 p-5 bg-slate-50 border-b border-slate-200">
-        
+
         <div class="flex justify-start">
-          <button pButton 
-                  type="button" 
-                  label="Limpiar Filtros" 
-                  icon="pi pi-filter-slash" 
-                  class="p-button-outlined p-button-secondary p-button-sm font-medium text-slate-600"
-                  (click)="dt6.clear()">
+          <button pButton type="button" label="Limpiar Filtros" icon="pi pi-filter-slash"
+            class="p-button-outlined p-button-secondary p-button-sm font-medium text-slate-600" (click)="dt6.clear()">
           </button>
         </div>
 
@@ -46,14 +38,9 @@
               <p-inputicon>
                 <i class="pi pi-calendar text-indigo-500"></i>
               </p-inputicon>
-              <p-datepicker 
-                    [(ngModel)]="fechaFiltro" 
-                    selectionMode="range" 
-                    [readonlyInput]="true"
-                    (onSelect)="dt6.filter(fechaFiltro, 'fechaVenta', 'dateRange')"
-                    placeholder="Filtrar por fecha o rango"
-                    appendTo="body"
-                    styleClass="w-full">
+              <p-datepicker [(ngModel)]="fechaFiltro" selectionMode="range" [readonlyInput]="true"
+                (onSelect)="dt6.filter(fechaFiltro, 'fechaVenta', 'dateRange')" placeholder="Filtrar por fecha o rango"
+                appendTo="body" styleClass="w-full">
               </p-datepicker>
             </p-iconfield>
           </div>
@@ -65,11 +52,9 @@
               <p-inputicon>
                 <i class="pi pi-search text-slate-500 text-xs"></i>
               </p-inputicon>
-              <input pInputText 
-                     type="text" 
-                     (input)="dt6.filterGlobal($event.target.value, 'contains')"
-                     placeholder="Buscar cliente o ID..." 
-                     class="w-full border-slate-300 font-normal rounded-xl py-2 text-sm text-slate-800 focus:ring-1 focus:ring-indigo-500 transition-all shadow-none" />
+              <input pInputText type="text" (input)="dt6.filterGlobal($event.target.value, 'contains')"
+                placeholder="Buscar cliente o ID..."
+                class="w-full border-slate-300 font-normal rounded-xl py-2 text-sm text-slate-800 focus:ring-1 focus:ring-indigo-500 transition-all shadow-none" />
             </p-iconfield>
           </div>
         </div>
@@ -103,14 +88,176 @@
         <td class="p-5 text-center text-indigo-700 font-bold">{{ venta.total | currency:'$':'symbol':'1.0-0' }}</td>
         <td class="p-5 text-center text-slate-700">{{ venta.fechaVenta | date:'dd/MM/yyyy HH:mm' }}</td>
         <td class="p-5 text-center">
-          <button pButton 
-                  type="button" 
-                  label="Detalles" 
-                  icon="pi pi-eye" 
-                  class="p-button-rounded p-button-text p-button-sm text-indigo-600 hover:bg-indigo-50">
+          <button pButton type="button" label="Detalles" icon="pi pi-eye"
+            class="p-button-rounded p-button-text p-button-sm text-indigo-600 hover:bg-indigo-50"
+            (click)="verDetalles(venta.idVenta)">
           </button>
         </td>
       </tr>
     </ng-template>
   </p-table>
+  <p-dialog
+    header="Detalle de venta"
+    [(visible)]="visibleDetalles"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '750px', maxWidth: '95vw' }"
+    [breakpoints]="{ '768px': '95vw' }"
+    styleClass="rounded-2xl">
+
+    <!-- Cargando -->
+    <div *ngIf="cargandoDetalles" class="flex justify-center items-center py-12">
+        <i class="pi pi-spin pi-spinner text-3xl text-indigo-600"></i>
+        <span class="ml-3 text-slate-500">Cargando detalles...</span>
+    </div>
+
+    <!-- Información de la venta -->
+    <div *ngIf="!cargandoDetalles && detallesVenta.length > 0">
+
+        <!-- Información general -->
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl mb-6">
+
+            <div>
+                <p class="text-xs text-slate-500 mb-1">NÚMERO DE VENTA</p>
+                <p class="font-semibold text-slate-800">
+                    #{{ detallesVenta[0].venta.idVenta }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-xs text-slate-500 mb-1">CLIENTE</p>
+                <p class="font-semibold text-slate-800">
+                    {{ detallesVenta[0].venta.cliente }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-xs text-slate-500 mb-1">FECHA</p>
+                <p class="font-medium text-slate-700">
+                    {{ detallesVenta[0].venta.fechaVenta | date:'dd/MM/yyyy HH:mm' }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-xs text-slate-500 mb-1">FORMA DE PAGO</p>
+                <p class="font-medium text-slate-700">
+                    {{ detallesVenta[0].venta.formaPago }}
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Productos -->
+        <h3 class="font-semibold text-slate-800 mb-3">
+            Productos vendidos
+        </h3>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+
+            <table class="w-full text-sm">
+
+                <thead class="bg-slate-100 text-slate-600">
+                    <tr>
+                        <th class="p-3 text-left">Producto</th>
+                        <th class="p-3 text-center">Cant.</th>
+                        <th class="p-3 text-right">Precio</th>
+                        <th class="p-3 text-right">IVA</th>
+                        <th class="p-3 text-right">Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="let detalle of detallesVenta"
+                        class="border-t border-slate-100 hover:bg-slate-50">
+
+                        <td class="p-3">
+                            <p class="font-medium text-slate-800">
+                                {{ detalle.producto.nombre }}
+                            </p>
+                            <p class="text-xs text-slate-400">
+                                {{ detalle.producto.codigoBarras }}
+                            </p>
+                        </td>
+
+                        <td class="p-3 text-center">
+                            {{ detalle.cantidad }}
+                        </td>
+
+                        <td class="p-3 text-right whitespace-nowrap">
+                            {{ detalle.precioUnitario | currency:'$':'symbol':'1.0-0' }}
+                        </td>
+
+                        <td class="p-3 text-right whitespace-nowrap">
+                            {{ detalle.iva | currency:'$':'symbol':'1.0-0' }}
+                        </td>
+
+                        <td class="p-3 text-right font-semibold text-slate-800 whitespace-nowrap">
+                            {{ detalle.total | currency:'$':'symbol':'1.0-0' }}
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Totales -->
+        <div class="flex justify-end mt-6">
+
+            <div class="w-full sm:w-72 space-y-3">
+
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-500">Subtotal</span>
+                    <span class="font-medium text-slate-700">
+                        {{ detallesVenta[0].venta.subtotal | currency:'$':'symbol':'1.0-0' }}
+                    </span>
+                </div>
+
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-500">IVA</span>
+                    <span class="font-medium text-slate-700">
+                        {{ detallesVenta[0].venta.totalIva | currency:'$':'symbol':'1.0-0' }}
+                    </span>
+                </div>
+
+                <div class="border-t border-slate-200 pt-3 flex justify-between items-center">
+                    <span class="font-semibold text-slate-800">TOTAL</span>
+                    <span class="text-xl font-bold text-indigo-600">
+                        {{ detallesVenta[0].venta.total | currency:'$':'symbol':'1.0-0' }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Sin resultados -->
+    <div *ngIf="!cargandoDetalles && detallesVenta.length === 0"
+         class="text-center py-10">
+
+        <i class="pi pi-inbox text-4xl text-slate-300"></i>
+
+        <p class="text-slate-500 mt-3">
+            No se encontraron detalles para esta venta.
+        </p>
+
+    </div>
+
+    <ng-template #footer>
+        <button pButton
+                type="button"
+                label="Cerrar"
+                icon="pi pi-times"
+                class="p-button-outlined p-button-secondary"
+                (click)="visibleDetalles = false">
+        </button>
+    </ng-template>
+
+</p-dialog>
 </div>

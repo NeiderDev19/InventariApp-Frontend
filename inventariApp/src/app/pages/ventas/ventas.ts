@@ -16,28 +16,61 @@ import { CardModule } from 'primeng/card';
 import { ToastModule } from 'primeng/toast';
 import { RippleModule } from 'primeng/ripple';
 import { DatePickerModule } from 'primeng/datepicker';
+import { DetalleVenta } from '../../models/detalle-venta';
+import { DetalleService } from '../../services/detalle-service';
+import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-ventas',
-  imports: [CommonModule, FormsModule, TableModule, SelectModule, IconFieldModule, InputIconModule, MultiSelectModule, TableModule, TagModule, InputTextModule, BadgeModule, ButtonModule, CardModule,ToastModule,RippleModule,DatePickerModule],
+  imports: [CommonModule, FormsModule, TableModule, SelectModule, IconFieldModule, InputIconModule, MultiSelectModule, TableModule, TagModule, InputTextModule, BadgeModule, ButtonModule, CardModule, ToastModule, RippleModule, DatePickerModule,DialogModule],
   templateUrl: './ventas.html',
   styleUrl: './ventas.scss',
 })
-export class Ventas implements OnInit{
+export class Ventas implements OnInit {
 
   ventas: Venta[] = [];
+
+  detallesVenta: DetalleVenta[] = [];
+
+  visibleDetalles: boolean = false;
+  cargandoDetalles: boolean = false;
 
   // 1. DECLARA LA PROPIEDAD AQUÍ
   fechaFiltro: Date[] | undefined;
 
-  constructor(private ventaService:VentaService) {}
+  constructor(private ventaService: VentaService,
+     private detalleVentaService: DetalleService
+  ) { }
 
   ngOnInit(): void {
     this.ventaService.getVentas().subscribe(data => {
-        this.ventas = data;
-      }
+      this.ventas = data;
+    }
     )
   }
+
+  verDetalles(idVenta: number): void {
+
+  console.log('ID de venta seleccionado:', idVenta);
+
+  this.visibleDetalles = true;
+  this.cargandoDetalles = true;
+  this.detallesVenta = [];
+
+  this.detalleVentaService.getDetalleVentaById(idVenta)
+    .subscribe({
+      next: (data) => {
+        console.log('Detalles recibidos:', data);
+
+        this.detallesVenta = data;
+        this.cargandoDetalles = false;
+      },
+      error: (error) => {
+        console.error('Error al consultar detalles:', error);
+        this.cargandoDetalles = false;
+      }
+    });
+}
 
 
 }
