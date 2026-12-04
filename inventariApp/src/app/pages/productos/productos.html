@@ -372,9 +372,28 @@
         </div>
 
         <div>
-          <label>Proveedor</label>
-          <input placeholder="Nombre o Contacto" pInputText class="w-full" [(ngModel)]="loteProducto.proveedor" />
-        </div>
+  <label>Proveedor</label>
+
+  <p-select
+    [options]="proveedores"
+    [(ngModel)]="proveedorSeleccionado"
+    optionLabel="empresa"
+    placeholder="Seleccione un proveedor"
+    [filter]="true"
+    filterBy="empresa,nit,vendedor"
+    [showClear]="true"
+    class="w-full"
+  >
+    <ng-template let-proveedor pTemplate="item">
+      <div class="flex flex-col">
+        <span class="font-semibold">{{ proveedor.empresa }}</span>
+        <small class="text-gray-500">
+          NIT: {{ proveedor.nit }} | Contacto: {{ proveedor.vendedor }}
+        </small>
+      </div>
+    </ng-template>
+  </p-select>
+</div>
 
       </div>
 

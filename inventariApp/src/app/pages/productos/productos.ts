@@ -20,6 +20,8 @@ import { RippleModule } from 'primeng/ripple';
 import { MessageService } from 'primeng/api';
 import { RouterLink } from "@angular/router";
 import { LoteProductoService } from '../../services/loteproducto.service';
+import { Proveedor } from '../../models/proveedor';
+import { ProveedorService } from '../../services/proveedor.service';
 
 @Component({
   selector: 'app-productos',
@@ -36,6 +38,12 @@ export class Productos implements OnInit {
 
   categorias: Categoria[] = [];
 
+  // Listado principal
+  proveedores: Proveedor[] = [];
+
+  proveedorSeleccionado: Proveedor | null = null;
+
+
   nuevo: any = {
     idProducto: 0,
     nombre: '',
@@ -43,7 +51,7 @@ export class Productos implements OnInit {
     stockMinimo: 0,
     codigoBarras: 0,
     idCategoria: 0,
-    precioVenta:0,
+    precioVenta: 0,
     unidad: ''
   };
 
@@ -57,18 +65,33 @@ export class Productos implements OnInit {
     private categoriaService: CategoriaService,
     private cd: ChangeDetectorRef,
     private messageService: MessageService,
-    private loteProductoService: LoteProductoService
+    private loteProductoService: LoteProductoService,
+    private proveedorService: ProveedorService,
+
   ) { }
 
 
   ngOnInit(): void {
     this.getProductos();
     this.cargarCategorias();
+    this.cargarProveedores();
   }
 
   getProductos() {
     this.productoService.getProductos().subscribe(data => {
       this.productos = data;
+    });
+  }
+
+  cargarProveedores(): void {
+    this.proveedorService.getProveedores().subscribe({
+      next: (data) => {
+        this.proveedores = data.filter(p => p.estado);
+        console.log('Proveedores:', this.proveedores);
+      },
+      error: (error) => {
+        console.error('Error al cargar proveedores:', error);
+      }
     });
   }
 
@@ -155,10 +178,10 @@ export class Productos implements OnInit {
   cargarLotesProducto(id: number) {
     this.loteProductoService.getLotesProducto(id).subscribe(data => {
       this.lotesProductos = data;
-    this.lotesFiltrados = this.lotesProductos.filter(lote =>
-    lote.cantidad > 0
-    );
-          this.cd.detectChanges();
+      this.lotesFiltrados = this.lotesProductos.filter(lote =>
+        lote.cantidad > 0
+      );
+      this.cd.detectChanges();
     })
   }
 
@@ -249,45 +272,58 @@ export class Productos implements OnInit {
     this.productoSeleccionado = null;
   }
 
-  loteProducto:any = {
-    idProducto : 0,
-    precioCompra:0,
+  loteProducto: any = {
+    idProducto: 0,
+    precioCompra: 0,
     precioVentaSugerido: 0,
     iva: 0,
     cantidad: 0,
-    proveedor: "string"
+    proveedor: null
   }
 
-  guardarLoteProducto(){
+  guardarLoteProducto() {
+
+    if (!this.proveedorSeleccionado) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Advertencia',
+        detail: 'Debe seleccionar un proveedor'
+      });
+      return;
+    }
+
+    this.loteProducto.proveedor = this.proveedorSeleccionado;
+
+
     this.loteProductoService.addLoteProducto(this.loteProducto).subscribe(() => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Éxito',
-          detail: 'Lote agregado correctamente'
-        });
-        setTimeout(() => this.volverListado());
-        this.getProductos();
-        this.cargarLotesProducto(this.loteProducto.idProducto);
-        this.cd.detectChanges();
-      })
-      console.log(this.loteProducto);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Éxito',
+        detail: 'Lote agregado correctamente'
+      });
+      setTimeout(() => this.volverListado());
+      this.getProductos();
+      this.cargarLotesProducto(this.loteProducto.idProducto);
+      this.cd.detectChanges();
+    })
+    console.log(this.loteProducto);
   }
 
   // En tu clase de Productos
-categoriaSeleccionada: any = null;
+  categoriaSeleccionada: any = null;
 
-resetearTodo(dt: any) {
+  resetearTodo(dt: any) {
     // 1. Limpiar la tabla de PrimeNG (Buscador global y filtros de columna)
     dt.clear();
-    
+
     // 2. Limpiar nuestras variables manuales
     this.categoriaSeleccionada = null;
     this.filtroActivo = false;
-    
+
     // 3. Si tienes lógica específica de stock en el toggleFiltro, 
     // asegúrate de llamar al método que recarga la lista original aquí.
     this.getProductos();
-}
+  }
 
 
 
